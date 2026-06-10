@@ -1,0 +1,46 @@
+version: '3.9'
+
+services:
+  # ─── FormNotify API ────────────────────────────────────────
+  formnotify-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: formnotify-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - formnotify-net
+
+  # ─── melody-maestro frontend ────────────────────────────────
+  # Keep your existing frontend container here so both run together
+  melody-maestro:
+    image: your-dockerhub-username/melody-maestro:latest   # REPLACE
+    container_name: melody-maestro
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - formnotify-net
+
+networks:
+  formnotify-net:
+    driver: bridge
+
+# ─── Local dev only ─────────────────────────────────────────
+# Run: docker-compose --profile dev up
+# This adds a local Postgres if you don't want to use Supabase in dev
+# (Remove for production — use Supabase directly)
